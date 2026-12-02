@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#11110f">
+
+    <title>Plateproof — Food, Without the Guesswork</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Leaflet map -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="#" class="brand">
+        <span class="brand-symbol">P.</span>
+        <span>plateproof</span>
+    </a>
+
+    <div class="role-switch">
+        <button class="role-btn active" data-role="user">Explore food</button>
+        <button class="role-btn" data-role="hotel">Restaurant portal</button>
+    </div>
+
+    <div class="top-actions">
+        <button class="icon-btn" id="savedButton" title="Saved places">♡</button>
+        <button class="profile-btn">V</button>
+    </div>
+</header>
+
+
+<!-- ================= USER SIDE ================= -->
+
+<main id="userView">
+
+    <section class="welcome">
+        <div>
+            <span class="eyebrow">YOUR CITY. YOUR CRAVINGS.</span>
+            <h1>Find your next<br><em>food obsession.</em></h1>
+            <p>Skip the endless scrolling. Find places worth stepping out for.</p>
+        </div>
+
+        <div class="welcome-stamp">
+            <span>GOOD FOOD</span>
+            <strong>IS<br>NO<br>ACCIDENT.</strong>
+        </div>
+    </section>
+
+
+    <!-- Search -->
+
+    <section class="search-area">
+        <div class="search-bar">
+            <span>⌕</span>
+            <input id="searchInput"
+                   placeholder="Dish, restaurant or cuisine...">
+            <button id="searchBtn">Discover ↗</button>
+        </div>
+
+        <div class="search-options">
+            <label>
+                <span>Near</span>
+                <input id="locationInput" value="Bengaluru" aria-label="Search location">
+            </label>
+
+            <label>
+                <span>Budget</span>
+                <select id="budgetFilter">
+                    <option value="all">Any budget</option>
+                    <option value="low">Under ₹300</option>
+                    <option value="mid">₹300–₹700</option>
+                    <option value="high">Above ₹700</option>
+                </select>
+            </label>
+
+            <label>
+                <span>Distance</span>
+                <select id="distanceFilter">
+                    <option value="all">Any distance</option>
+                    <option value="3">Within 3 km</option>
+                    <option value="5">Within 5 km</option>
+                    <option value="10">Within 10 km</option>
+                </select>
+            </label>
+
+            <label class="open-filter">
+                <input type="checkbox" id="openFilter">
+                Open now
+            </label>
+        </div>
+    </section>
+
+
+    <!-- Hype filters -->
+
+    <section class="hype-section">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">THE PLATEPROOF SIGNAL</span>
+                <h2>Choose your <em>hype.</em></h2>
+            </div>
+            <span class="live-tag"><i></i> DISCOVER</span>
+        </div>
+
+        <div class="hype-filters" id="hypeFilters">
+
+            <button class="hype-chip active" data-hype="all">
+                ✳ Everything
+            </button>
+
+            <button class="hype-chip" data-hype="viral">
+                ↗ Viral now
+            </button>
+
+            <button class="hype-chip" data-hype="rising">
+                ↑ Rising stars
+            </button>
+
+            <button class="hype-chip" data-hype="hidden">
+                ◈ Hidden gems
+            </button>
+
+            <button class="hype-chip" data-hype="top">
+                ★ Top rated
+            </button>
+
+            <button class="hype-chip" data-hype="budget">
+                ₹ Budget finds
+            </button>
+
+        </div>
+    </section>
+
+
+    <!-- Map and restaurant results -->
+
+    <section class="discovery-layout">
+
+        <div class="map-column">
+
+            <div class="map-heading">
+                <div>
+                    <span class="eyebrow">EXPLORE YOUR AREA</span>
+                    <h2>Food around you.</h2>
+                </div>
+
+                <button id="locateButton" class="locate-btn">
+                    ◎ My location
+                </button>
+            </div>
+
+            <div id="map"></div>
+
+            <div class="map-legend">
+                <span><i class="legend-dot purple"></i> Trending</span>
+                <span><i class="legend-dot green"></i> Hidden gem</span>
+                <span><i class="legend-dot orange"></i> Popular</span>
+            </div>
+
+        </div>
+
+
+        <div class="results-column">
+
+            <div class="results-heading">
+                <div>
+                    <span class="eyebrow">CURATED FOR YOU</span>
+                    <h2>Worth the visit.</h2>
+                </div>
+
+                <select id="sortFilter" aria-label="Sort restaurants">
+                    <option value="hype">Hype score</option>
+                    <option value="rating">Rating</option>
+                    <option value="price">Price: low first</option>
+                </select>
+            </div>
+
+            <div id="restaurantList"></div>
+
+            <div id="noResults" class="no-results" hidden>
+                <span>⌕</span>
+                <h3>No matches found</h3>
+                <p>Try changing your filters.</p>
+                <button id="resetFilters">Reset discovery</button>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- How it works -->
+
+    <section class="trust-section">
+        <span class="eyebrow">WHY PLATEPROOF?</span>
+        <h2>More than a rating.<br><em>A reason to go.</em></h2>
+
+        <div class="trust-grid">
+
+            <article>
+                <span>01</span>
+                <h3>Discover</h3>
+                <p>Find restaurants based on your cravings and location.</p>
+            </article>
+
+            <article>
+                <span>02</span>
+                <h3>Check the hype</h3>
+                <p>Understand popularity, ratings and real customer activity.</p>
+            </article>
+
+            <article>
+                <span>03</span>
+                <h3>Experience</h3>
+                <p>Visit, enjoy and share your experience with others.</p>
+            </article>
+
+        </div>
+    </section>
+
+</main>
+
+
+<!-- ================= HOTEL SIDE ================= -->
+
+<main id="hotelView" hidden>
+
+    <section class="owner-welcome">
+        <div>
+            <span class="eyebrow">PLATEPROOF FOR PARTNERS</span>
+            <h1>Your restaurant.<br><em>Your reputation.</em></h1>
+            <p>Manage your restaurant presence and understand what customers love.</p>
+        </div>
+
+        <button id="addRestaurantButton" class="primary-btn">
+            + Add restaurant
+        </button>
+    </section>
+
+
+    <!-- Owner dashboard -->
+
+    <section class="owner-dashboard">
+
+        <div class="owner-sidebar">
+
+            <div class="owner-profile">
+                <div class="owner-avatar">R</div>
+                <div>
+                    <strong>Restaurant partner</strong>
+                    <small>Owner workspace</small>
+                </div>
+            </div>
+
+            <button class="owner-nav active" data-panel="overview">▦ Overview</button>
+            <button class="owner-nav" data-panel="listing">⌂ My listing</button>
+            <button class="owner-nav" data-panel="menu">☷ Menu manager</button>
+            <button class="owner-nav" data-panel="reviews">☆ Customer reviews</button>
+            <button class="owner-nav" data-panel="performance">↗ Performance</button>
+
+            <div class="sidebar-note">
+                <span>✦</span>
+                <strong>Build your hype.</strong>
+                <small>Keep your listing fresh and customers informed.</small>
+            </div>
+
+        </div>
+
+
+        <div class="owner-main">
+
+            <div class="owner-topline">
+                <div>
+                    <span class="eyebrow">PARTNER WORKSPACE</span>
+                    <h2 id="ownerTitle">Overview</h2>
+                    <p>Welcome back. Here's your restaurant workspace.</p>
+                </div>
+
+                <span class="demo-status">DEMO MODE</span>
+            </div>
+
+
+            <!-- Overview panel -->
+
+            <section class="owner-panel" id="panel-overview">
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <span>PROFILE VISITS</span>
+                        <strong>1,284</strong>
+                        <small>Demo metric</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>HYPE SCORE</span>
+                        <strong>86<span>/100</span></strong>
+                        <small>Illustrative score</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>AVERAGE RATING</span>
+                        <strong>4.7<span>/5</span></strong>
+                        <small>Demo metric</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>SAVED BY USERS</span>
+                        <strong>248</strong>
+                        <small>Demo metric</small>
+                    </article>
+
+                </div>
+
+                <div class="owner-card hype-breakdown">
+                    <div>
+                        <span class="eyebrow">YOUR HYPE PERFORMANCE</span>
+                        <h3>Keep the momentum going.</h3>
+                        <p>Customer activity and reviews help build your restaurant's reputation.</p>
+                    </div>
+
+                    <div class="hype-circle">
+                        <strong>86</strong>
+                        <small>HYPE</small>
+                    </div>
+                </div>
+
+                <div class="owner-card">
+                    <h3>Quick actions</h3>
+
+                    <div class="quick-actions">
+                        <button data-go="listing">Edit restaurant details ↗</button>
+                        <button data-go="menu">Manage your menu ↗</button>
+                        <button data-go="reviews">Check customer feedback ↗</button>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Listing panel -->
+
+            <section class="owner-panel" id="panel-listing" hidden>
+
+                <div class="owner-card">
+                    <h3>Restaurant information</h3>
+                    <p>Update your restaurant details shown to customers.</p>
+
+                    <form id="restaurantForm" class="owner-form">
+
+                        <label>
+                            Restaurant name
+                            <input name="name" required placeholder="Enter restaurant name">
+                        </label>
+
+                        <label>
+                            Cuisine
+                            <select name="cuisine" required>
+                                <option value="">Select cuisine</option>
+                                <option>South Indian</option>
+                                <option>North Indian</option>
+                                <option>Italian</option>
+                                <option>Chinese</option>
+                                <option>Continental</option>
+                                <option>Cafe</option>
+                                <option>Multi-cuisine</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Address
+                            <input name="address" required placeholder="Restaurant address">
+                        </label>
+
+                        <label>
+                            Average price for two (₹)
+                            <input name="price" type="number" min="1" required placeholder="500">
+                        </label>
+
+                        <label>
+                            Latitude
+                            <input name="lat" type="number" step="any" placeholder="12.9716">
+                        </label>
+
+                        <label>
+                            Longitude
+                            <input name="lng" type="number" step="any" placeholder="77.5946">
+                        </label>
+
+                        <label class="full-field">
+                            Short description
+                            <textarea name="description" rows="3" placeholder="Tell customers what makes your restaurant special"></textarea>
+                        </label>
+
+                        <button type="submit" class="primary-btn">
+                            Save restaurant details
+                        </button>
+
+                    </form>
+                </div>
+
+            </section>
+
+
+            <!-- Menu panel -->
+
+            <section class="owner-panel" id="panel-menu" hidden>
+
+                <div class="owner-card">
+                    <h3>Add a menu item</h3>
+                    <p>Create a fresh menu for your customers.</p>
+
+                    <form id="menuForm" class="owner-form">
+
+                        <label>
+                            Dish name
+                            <input name="dish" required placeholder="Enter dish name">
+                        </label>
+
+                        <label>
+                            Price (₹)
+                            <input name="price" type="number" min="1" required placeholder="180">
+                        </label>
+
+                        <label>
+                            Category
+                            <select name="category">
+                                <option>Main course</option>
+                                <option>Starter</option>
+                                <option>Dessert</option>
+                                <option>Beverage</option>
+                                <option>Special</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Availability
+                            <select name="availability">
+                                <option>Available</option>
+                                <option>Unavailable</option>
+                            </select>
+                        </label>
+
+                        <button type="submit" class="primary-btn">
+                            + Add menu item
+                        </button>
+
+                    </form>
+                </div>
+
+                <div class="owner-card">
+                    <h3>Your menu</h3>
+                    <div id="menuList" class="menu-list"></div>
+                </div>
+
+            </section>
+
+
+            <!-- Reviews panel -->
+
+            <section class="owner-panel" id="panel-reviews" hidden>
+
+                <div class="owner-card">
+                    <h3>Customer feedback</h3>
+                    <p>Review management preview. Customer review submission will be connected to the backend.</p>
+
+                    <div class="review-example">
+                        <span>★★★★★</span>
+                        <strong>Sample customer feedback</strong>
+                        <p>This is a demonstration review, not a real customer review.</p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Performance panel -->
+
+            <section class="owner-panel" id="panel-performance" hidden>
+
+                <div class="owner-card">
+                    <span class="eyebrow">RESTAURANT INSIGHTS</span>
+                    <h3>Understand your popularity.</h3>
+                    <p>Performance analytics will display verified profile visits, customer saves, ratings and hype trends when connected to the backend.</p>
+
+                    <div class="performance-placeholder">
+                        <span>↗</span>
+                        <strong>Analytics workspace</strong>
+                        <small>Waiting for real restaurant activity data.</small>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- Footer -->
+
+<footer class="footer">
+    <a href="#" class="brand">
+        <span class="brand-symbol">P.</span>
+        plateproof
+    </a>
+
+    <span>Discover the hype. Trust the taste.</span>
+
+    <small>© 2026 Plateproof</small>
+</footer>
+
+
+<!-- Add restaurant dialog -->
+
+<dialog id="addRestaurantDialog">
+    <form id="newRestaurantForm" class="dialog-form">
+
+        <button type="button" class="dialog-close" id="closeDialog">×</button>
+
+        <span class="eyebrow">JOIN PLATEPROOF</span>
+        <h2>Add your restaurant</h2>
+        <p>Create a new demonstration listing.</p>
+
+        <label>
+            Restaurant name
+            <input name="name" required placeholder="Restaurant name">
+        </label>
+
+        <label>
+            Cuisine
+            <select name="cuisine" required>
+                <option value="">Choose cuisine</option>
+                <option>South Indian</option>
+                <option>North Indian</option>
+                <option>Italian</option>
+                <option>Chinese</option>
+                <option>Cafe</option>
+                <option>Multi-cuisine</option>
+            </select>
+        </label>
+
+        <label>
+            Address
+            <input name="address" required placeholder="Area or address">
+        </label>
+
+        <label>
+            Average price for two
+            <input name="price" type="number" min="1" required placeholder="500">
+        </label>
+
+        <button class="primary-btn" type="submit">Create listing</button>
+
+    </form>
+</dialog>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
